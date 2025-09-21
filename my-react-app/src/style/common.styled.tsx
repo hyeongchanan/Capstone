@@ -28,7 +28,9 @@ export const EmptyBox = styled.div`
     width: 10px;
 `
 
-export const Spacer = styled.div<{ h?: number; w?: number }>`
+export const Spacer = styled.div.withConfig({
+  shouldForwardProp: (prop) => !['h', 'w'].includes(prop),
+})<{ h?: number; w?: number }>`
   height: ${({ h }) => (h ? `${h}px` : "0")};
   width: ${({ w }) => (w ? `${w}px` : "0")};
 `;

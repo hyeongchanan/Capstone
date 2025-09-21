@@ -45,6 +45,7 @@ export default function Onboarding() {
     }
     
     // 각 그룹을 충분히 반복해서 화면을 꽉 채우도록 (8번 반복)
+    // 하지만 첫 번째 반복은 화면 밖에서 시작하도록 조정
     return groups.map((group, groupIndex) => ({
       products: [...group, ...group, ...group, ...group, ...group, ...group, ...group, ...group], // 8번 반복
       direction: (groupIndex % 2 === 0 ? 'right' : 'left') as 'right' | 'left' // 짝수 줄은 오->왼, 홀수 줄은 왼->오
@@ -117,6 +118,7 @@ export default function Onboarding() {
           <S.FlowingRow 
             key={groupIndex}
             direction={group.direction}
+            rowIndex={groupIndex}
           >
             {group.products.map((p, index) => (
               <OnboardingCard
@@ -124,6 +126,7 @@ export default function Onboarding() {
                 product={p}
                 isSelected={selectedIds.includes(p.id)}
                 onClick={() => toggleSelect(p.id)}
+                animationDelay={groupIndex * 0.6 + (index % 6) * 0.1}
               />
             ))}
           </S.FlowingRow>

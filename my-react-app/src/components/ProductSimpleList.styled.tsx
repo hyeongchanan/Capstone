@@ -21,7 +21,9 @@ export const Grid = styled.div`
   }
 `;
 
-export const ScrollButton = styled.button<{ left?: boolean }>`
+export const ScrollButton = styled.button.withConfig({
+  shouldForwardProp: (prop) => !['left'].includes(prop),
+})<{ left?: boolean }>`
   position: absolute;
   top: 0;
   bottom: 0;

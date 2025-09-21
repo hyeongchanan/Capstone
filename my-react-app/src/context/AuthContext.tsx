@@ -1,10 +1,12 @@
 // src/context/AuthContext.tsx
 import React, { createContext, useContext } from "react";
-import { UserToken } from "../type/user";
+import { UserToken, MeResponse } from "../type/user";
 import { useAuthProvider } from "../hook/useAuthContext";
 
 type AuthContextType = {
   user: UserToken | null;
+  me: MeResponse | null;
+  token: string | null;
   logIn: (email: string, password: string) => Promise<void>;
   logOut: () => void;
   loading: boolean;

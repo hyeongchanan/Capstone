@@ -48,7 +48,7 @@ const MenuBar = () => {
                         </HeaderMenu>
                     </SearchBoxWrapper>
 
-                    <HeaderMenu onClick={() => navigate('/static/')}>
+                    <HeaderMenu onClick={() => navigate('/static/onboarding')}>
                         <IconImg src={heartIcon} alt="heart" />
                     </HeaderMenu>
                     <HeaderMenu onClick={() => navigate('/static/My')}>

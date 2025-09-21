@@ -11,9 +11,11 @@ export const NavBar = styled.nav`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 32px;
-  background: ${colors.secondary};
+  padding: 16px 32px;
+  background: #fafafaf5;
+
 `;
+
 
 export const NavBarInsideSectionL = styled.div`
   display: flex;

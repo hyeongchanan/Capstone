@@ -132,6 +132,17 @@ export const MeOutput = styled.pre`
   white-space: pre-wrap;
 `;
 
-export const LoginForm =styled.form`
+export const LoginForm = styled.form`
   display: contents;
-`
+`;
+
+export const ErrorMessage = styled.p`
+  color: #ef4444;
+  font-size: 14px;
+  text-align: center;
+  margin: 10px 0;
+  padding: 8px;
+  background: #fef2f2;
+  border-radius: 4px;
+  border: 1px solid #fecaca;
+`;

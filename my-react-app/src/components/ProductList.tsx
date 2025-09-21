@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { listMovies } from "../api/movieAPI";
 import * as S from "./ProductList.styled"; // 그대로 재활용 가능
 import ProductCard from "./ProductCard";
@@ -16,17 +16,17 @@ export default function ProductList() {
   return <div>Invalid ID</div>;
   }
   
-
   
 
   const { data : products} = useSearchSale(keyWord);
-  console.log(products.length)
-  if(products.length === 0){
+  const productList = products as any[] || [];
+  console.log(productList.length)
+  if(productList.length === 0){
     return <div>검색 결과가 없습니다</div>;
   }
   return (
     <S.List>
-      {products.map((m) => (
+      {productList.map((m) => (
         <ProductCard key={m.id} product={m} />
       ))}
     </S.List>

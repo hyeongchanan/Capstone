@@ -1,18 +1,31 @@
 import styled from "styled-components";
 import { colors } from "../style/themes";
 
-export const Card = styled.div<{ isSelected: boolean }>`
+export const Card = styled.div<{ isSelected: boolean; animationDelay: number }>`
   position: relative;
   width: 200px;
   height: 300px;
   background: #a2535370;
   border-radius: 12px;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
   overflow: hidden;
   flex-shrink: 0;
   z-index: 1;
-  transform: ${props => props.isSelected ? "scale(0.95)" : "scale(1)"};
+
+  /* 초기 상태 */
+  opacity: 0;
+  transform: translateY(30px) scale(0.8);
+
+  /* 등장 애니메이션 */
+  animation: cardSlideIn 0.8s ease-out forwards;
+  animation-delay: ${props => props.animationDelay}s;
+
+  /* 애니메이션 완료 후 선택 상태 적용 */
+  &.animation-complete {
+    transform: ${props => props.isSelected ? "scale(0.95)" : "scale(1)"};
+    opacity: ${props => props.isSelected ? "0.8" : "1"};
+  }
 
   &:hover {
     transform: ${props => 
@@ -21,6 +34,8 @@ export const Card = styled.div<{ isSelected: boolean }>`
         : "translateY(-8px) scale(1.05)"
     };
     z-index: 10;
+    opacity: 1;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
   }
 
   &:active {
@@ -31,7 +46,24 @@ export const Card = styled.div<{ isSelected: boolean }>`
     };
     transition: all 0.1s ease;
   }
+
+  @keyframes cardSlideIn {
+    0% {
+      opacity: 0;
+      transform: translateY(30px) scale(0.8);
+    }
+    50% {
+      opacity: 0.7;
+      transform: translateY(-10px) scale(1.05);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
 `;
+
 
 export const ImageWrapper = styled.div`
   position: relative;
@@ -60,6 +92,18 @@ export const SelectedOverlay = styled.div`
   bottom: 0;
   background: rgba(79, 70, 229, 0.1);
   z-index: 1;
+  animation: overlayFadeIn 0.3s ease-out;
+  
+  @keyframes overlayFadeIn {
+    0% {
+      opacity: 0;
+      background: rgba(79, 70, 229, 0);
+    }
+    100% {
+      opacity: 1;
+      background: rgba(79, 70, 229, 0.1);
+    }
+  }
 `;
 
 export const Info = styled.div`

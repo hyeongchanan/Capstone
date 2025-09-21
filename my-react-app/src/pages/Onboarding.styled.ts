@@ -29,14 +29,15 @@ export const FlowingContainer = styled.div`
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 30px;
   overflow: hidden;
   position: relative;
   background-color: white;
-  border-radius: 5px;
+  border-radius: 20px;
+
 `;
 
-export const FlowingRow = styled.div<{ direction: 'left' | 'right' }>`
+export const FlowingRow = styled.div<{ direction: 'left' | 'right'; rowIndex: number }>`
   display: flex;
   gap: 24px;
   width: 200vw; /* 화면 너비의 2배로 설정 */
@@ -67,31 +68,31 @@ export const FlowingRow = styled.div<{ direction: 'left' | 'right' }>`
 export const CompleteButton = styled.button`
   margin-top: 2rem;
   padding: 1rem 3rem;
-  background-color: ${colors.mainBlue};
-  color: white;
-  border: none;
-  border-radius: 25px 30% 24px 52%;
+  background-color: white;
+  border: 3px solid ${colors.mainBlue};
+  color: ${colors.mainBlue};
+  border-radius: 25px 38% 24px 22%;
   cursor: pointer;
   font-size: 1.1rem;
   font-weight: 600;
   transition: all 0.25s ease;
   min-width: 200px;
   
-  &:hover:not(:disabled) {
-    background-color: #3b3b9e;
+  &:hover{
+    background-color: ${colors.mainBlue};
     transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+    color: white;
+    border:none;
   }
   
-  &:active:not(:disabled) {
-    transform: translateY(0);
-  }
   
   &:disabled {
     background-color: #aaa;
     cursor: not-allowed;
     transform: none;
     box-shadow: none;
+    color: white;
+    border:none;
   }
 `;
 
@@ -104,7 +105,6 @@ export const SearchContainer = styled.div`
   width: 100%;
   max-width: 1200px;
   overflow: hidden;
-  border: 1px solid #e5e7eb;
 `;
 
 // 검색 섹션 스타일
@@ -186,6 +186,18 @@ export const SearchResults = styled.div`
   padding: 2rem;
   background: white;
   width: 100%;
+  animation: searchSectionFadeIn 0.6s ease-out;
+  
+  @keyframes searchSectionFadeIn {
+    0% {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 `;
 
 export const SearchResultsTitle = styled.h4`
@@ -203,6 +215,20 @@ export const SearchGrid = styled.div`
   justify-items: center;
   max-width: 900px;
   margin: 0 auto;
+  
+  /* 검색 결과 등장 애니메이션 */
+  animation: searchResultsFadeIn 0.8s ease-out;
+  
+  @keyframes searchResultsFadeIn {
+    0% {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 `;
 
 export const NoResults = styled.div`

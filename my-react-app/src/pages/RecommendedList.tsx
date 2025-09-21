@@ -1,21 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { RecommendedItem } from "../type/user";
+import { RecommendedItem, RecommendationResponse } from "../type/user";
 import { getRecommendedItem } from "../api/recommandAPI";
-
-
-const USER= "user";
+import { useAuth } from "../context/AuthContext";
 
 const RecommendedList: React.FC<{ topN?: number }> = ({ topN = 5 }) => {
-  const [recommendation, setRecommendation] = useState<RecommendedItem | null>(null);
+  const { me, token } = useAuth();
+  const [recommendation, setRecommendation] = useState<RecommendationResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // localStorage에서 userId 가져오기
-  const token = localStorage.getItem(USER);
-  const userId = 612;
-  console.log(token);
   useEffect(() => {
-    if (!userId) {
+    if (!me?.userId || !token) {
       setError("사용자 정보가 없습니다.");
       return;
     }
@@ -24,10 +19,8 @@ const RecommendedList: React.FC<{ topN?: number }> = ({ topN = 5 }) => {
       setLoading(true);
       setError(null);
       try {
-        const data = await getRecommendedItem(userId, topN);
-        console.log("??")
-        console.log(data)
-        if (data) setRecommendation(data);
+        const data = await getRecommendedItem(me.userId, topN);
+        if (data && data.results) setRecommendation(data);
         else setError("추천 데이터를 불러올 수 없습니다.");
       } catch (err) {
         setError("추천 데이터 요청 중 오류가 발생했습니다.");
@@ -37,7 +30,7 @@ const RecommendedList: React.FC<{ topN?: number }> = ({ topN = 5 }) => {
     };
 
     fetchRecommendations();
-  }, [userId, topN]);
+  }, [me?.userId, token, topN]);
 
   if (loading) return <div>추천 아이템 로딩 중...</div>;
   if (error) return <div>{error}</div>;
@@ -54,7 +47,6 @@ const RecommendedList: React.FC<{ topN?: number }> = ({ topN = 5 }) => {
           </li>
         ))}
       </ul>
-      <RecommendedList/>
     </div>
   );
 };

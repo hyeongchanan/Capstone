@@ -1,9 +1,14 @@
 
-import { Suspense, useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import ProductCard from '../components/ProductCard';
 import ProductSimpleList from '../components/ProductSimpleList';
 import { BasicBase, EmptyBox, Spacer } from '../style/common.styled';
-import { ProductsSection, SubTitle } from './Main.styled';
+import { 
+  ProductsSection, 
+  SubTitle, 
+  SectionDivider,
+  BackgroundPattern
+} from './Main.styled';
 import MenuBar from '../components/MenuBar';
 import MainTopBar from '../components/main/MainTopBar';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -27,20 +32,23 @@ const Main = () => {
 
   return (
     <>
+      <BackgroundPattern />
       <MainTopBar />
       <Spacer h={48} />
       <BasicBase>
         <RecommendationSection />
-        <Spacer h={50} />
+        <SectionDivider />
+        
         <div style={{ width: "100%" }}>
-          <SubTitle>인기순</SubTitle>
+          <SubTitle>🔥 인기순</SubTitle>
         </div>
           <ErrorBoundary fallback={<div>상품을 불러오는중 오류가 발생했습니다</div>}>
             <Suspense fallback={<Loading />}>
               <ProductSimpleList />
             </Suspense>
           </ErrorBoundary>
-        <Spacer h={50} />
+        
+        <SectionDivider />
         <RecommendedList/>
       </BasicBase>
 

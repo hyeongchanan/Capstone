@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { login, signup, getMe } from "../api/auth";
+import { useAuth } from "../context/AuthContext";
 
 export default function LoginPage() {
+  const { logIn, token, me } = useAuth();
   const [username, setUsername] = useState('admin');
   const [email, setEmail] = useState('admin@naver.com');
   const [password, setPassword] = useState('password');
@@ -12,13 +14,12 @@ export default function LoginPage() {
     setStatus('⏳ 로그인 중...');
     setOutput('');
     try {
-      const data = await login(username, password);
-      localStorage.setItem('accessToken', data.accessToken);
+      await logIn(username, password);
       setStatus('✅ 로그인 성공');
-      setOutput(JSON.stringify(data, null, 2));
+      setOutput(JSON.stringify({ token, me }, null, 2));
     } catch (err: any) {
       setStatus('❌ 로그인 실패');
-      setOutput(err?.response?.data ? JSON.stringify(err.response.data, null, 2) : String(err));
+      setOutput(err?.message || String(err));
     }
   };
 
@@ -39,7 +40,6 @@ export default function LoginPage() {
     setStatus('⏳ /me 조회 중...');
     setOutput('');
     try {
-      const token = localStorage.getItem('accessToken');
       if (!token) {
         setStatus('❗ 토큰 없음. 로그인 먼저');
         return;

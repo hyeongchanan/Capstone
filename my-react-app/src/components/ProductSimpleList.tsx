@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import React, { useRef } from "react";
 import * as S from "./ProductSimpleList.styled";
 import ProuductCardSimple from "./ProductCardSimple";
 import { useListSales } from "../hook/useSales";

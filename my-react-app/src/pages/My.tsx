@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useUserReviews } from "../hook/useUserReviews";
@@ -16,8 +16,27 @@ import {
   Button,
   Grid,
   Card,
+  SlidingContainer,
+  SlidingCard,
+  ButtonSlidingWrapper,
+  ButtonSlidingContainer,
+  SlidingButton,
   Panel,
   Footer,
+  LoginRequiredContainer,
+  LoginRequiredTitle,
+  LoginRequiredMessage,
+  UserRole,
+  LoadingMessage,
+  CardImageContainer,
+  CardImage,
+  CardImageOverlay,
+  CardContent,
+  CardTitle,
+  RatingContainer,
+  RatingLabel,
+  ReviewComment,
+  ReviewDate,
 } from "./My.styled";
 import { BasicBase, MainSection, Spacer } from "../style/common.styled";
 
@@ -25,10 +44,21 @@ const My = () => {
   const { logOut, me, token } = useAuth();
   const navigate = useNavigate();
   const { data: userReviews, isLoading: reviewsLoading } = useUserReviews(me?.userId || null, token);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const handleLogOut = () => {
     logOut();
     navigate("/static/login");
+  };
+
+  const scroll = (direction: "left" | "right") => {
+    if (scrollRef.current) {
+      const width = scrollRef.current.clientWidth;
+      scrollRef.current.scrollBy({
+        left: direction === "right" ? width : -width,
+        behavior: "smooth",
+      });
+    }
   };
 
   // 로그인하지 않은 경우 처리
@@ -38,21 +68,15 @@ const My = () => {
         <Spacer h={48}/>
         <MainSection>
           <Section>
-            <div style={{ 
-              textAlign: 'center', 
-              padding: '60px 20px',
-              background: '#f8fafc',
-              borderRadius: '12px',
-              border: '1px solid #e2e8f0'
-            }}>
-              <h2 style={{ color: '#64748b', marginBottom: '16px' }}>로그인이 필요합니다</h2>
-              <p style={{ color: '#94a3b8', marginBottom: '24px' }}>
+            <LoginRequiredContainer>
+              <LoginRequiredTitle>로그인이 필요합니다</LoginRequiredTitle>
+              <LoginRequiredMessage>
                 사용자 정보를 보려면 로그인해주세요.
-              </p>
+              </LoginRequiredMessage>
               <Button primary onClick={() => navigate("/static/login")}>
                 로그인하러 가기
               </Button>
-            </div>
+            </LoginRequiredContainer>
           </Section>
         </MainSection>
       </BasicBase>
@@ -72,13 +96,9 @@ const My = () => {
             <UserInfo>
               <h1>{me.username || me.usernameOrEmail || "사용자"}</h1>
               <div className="email">{me.email || ""}</div>
-              <div className="role" style={{ 
-                fontSize: '12px', 
-                color: '#64748b', 
-                marginTop: '4px' 
-              }}>
+              <UserRole>
                 {me.role || "일반 사용자"}
-              </div>
+              </UserRole>
               <ButtonGroup>
                 <Button primary>프로필 수정</Button>
                 <Button onClick={handleLogOut}>로그아웃</Button>
@@ -89,108 +109,59 @@ const My = () => {
 
         {/* 내가 리뷰한 상품 */}
         <Section>
-          <SectionTitle>⭐ 내가 리뷰한 상품</SectionTitle>
+          <SectionTitle>내가 리뷰한 상품</SectionTitle>
           {reviewsLoading ? (
             <Panel>
-              <div style={{ textAlign: 'center', padding: '20px', color: '#64748b' }}>
+              <LoadingMessage>
                 리뷰를 불러오는 중...
-              </div>
+              </LoadingMessage>
             </Panel>
           ) : userReviews && userReviews.length > 0 ? (
-            <Grid>
-              {userReviews.map((item, index) => (
-                <Card key={index} onClick={() => navigate(`/static/DetailPage/${item.product.id}`, { state: { product: item.product } })}>
-                  <div className="card-image" style={{ 
-                    position: 'relative', 
-                    overflow: 'hidden',
-                    height: '200px',
-                    width: '100%'
-                  }}>
-                    <img 
-                      src={item.product.imageLink || ""} 
-                      alt={item.product.blurayTitle || ""}
-                      style={{ 
-                        width: '100%', 
-                        height: '100%', 
-                        objectFit: 'cover',
-                        borderRadius: '12px 12px 0 0',
-                        transition: 'transform 0.3s ease'
-                      }}
-                    />
-                    {/* 호버 시 이미지 확대 효과 */}
-                    <div style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      background: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.1) 100%)',
-                      borderRadius: '12px 12px 0 0'
-                    }} />
-                  </div>
-                  <div className="card-content" style={{ padding: '16px', flex: 1 }}>
-                    <div className="card-text" style={{ 
-                      fontSize: '15px', 
-                      fontWeight: '700',
-                      marginBottom: '12px',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                      color: '#1a202c',
-                      lineHeight: '1.3'
-                    }}>
-                      {item.product.blurayTitle}
-                    </div>
-                    
-                    <div style={{ 
-                      marginBottom: '12px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}>
-                      <span style={{ 
-                        fontSize: '12px', 
-                        fontWeight: '600', 
-                        color: '#64748b' 
-                      }}>
-                        내 평점:
-                      </span>
-                      <StarRating 
-                        rating={item.review.rating || 0} 
-                        size="medium" 
-                        showScore={true}
+            <ButtonSlidingWrapper>
+              <SlidingButton left onClick={() => scroll("left")}>◀</SlidingButton>
+              <ButtonSlidingContainer ref={scrollRef}>
+                {userReviews.map((item, index) => (
+                  <SlidingCard key={index} 
+                    onClick={() => navigate(`/static/DetailPage/${item.product.id}`, { state: { product: item.product } })}
+                  >
+                    <CardImageContainer>
+                      <CardImage 
+                        src={item.product.imageLink || ""} 
+                        alt={item.product.blurayTitle || ""}
                       />
-                    </div>
-                    
-                    {item.review.reviewComment && (
-                      <div style={{ 
-                        fontSize: '13px', 
-                        color: '#64748b',
-                        lineHeight: '1.4',
-                        marginBottom: '8px',
-                        display: '-webkit-box',
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: 'vertical',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis'
-                      }}>
-                        "{item.review.reviewComment}"
-                      </div>
-                    )}
-                    
-                    <div style={{ 
-                      fontSize: '11px', 
-                      color: '#94a3b8',
-                      textAlign: 'right',
-                      fontWeight: '500',
-                      marginTop: 'auto'
-                    }}>
-                      {item.review.createdAt ? new Date(item.review.createdAt).toLocaleDateString('ko-KR') : ''}
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </Grid>
+                      <CardImageOverlay />
+                    </CardImageContainer>
+                    <CardContent>
+                      <CardTitle>
+                        {item.product.blurayTitle}
+                      </CardTitle>
+                      
+                      <RatingContainer>
+                        <RatingLabel>
+                          내 평점:
+                        </RatingLabel>
+                        <StarRating 
+                          rating={item.review.rating || 0} 
+                          size="medium" 
+                          showScore={true}
+                        />
+                      </RatingContainer>
+                      
+                      {item.review.reviewComment && (
+                        <ReviewComment>
+                          "{item.review.reviewComment}"
+                        </ReviewComment>
+                      )}
+                      
+                      <ReviewDate>
+                        {item.review.createdAt ? new Date(item.review.createdAt).toLocaleDateString('ko-KR') : ''}
+                      </ReviewDate>
+                    </CardContent>
+                  </SlidingCard>
+                ))}
+              </ButtonSlidingContainer>
+              <SlidingButton onClick={() => scroll("right")}>▶</SlidingButton>
+            </ButtonSlidingWrapper>
           ) : (
             <Panel>
               <h3>아직 리뷰한 상품이 없습니다</h3>
@@ -199,27 +170,6 @@ const My = () => {
           )}
         </Section>
 
-        {/* 찜한 타이틀 */}
-        <Section>
-          <SectionTitle>💖 찜한 타이틀</SectionTitle>
-          <Grid>
-            {[...Array(5)].map((_, i) => (
-              <Card key={i}>
-                <div className="card-icon">🎬</div>
-                <div className="card-text">영화 제목 {i + 1}</div>
-              </Card>
-            ))}
-          </Grid>
-        </Section>
-
-        {/* 최근 본/구매한 타이틀 */}
-        <Section>
-          <SectionTitle>🕒 최근 본/구매한 타이틀</SectionTitle>
-          <Panel>
-            <h3>최근 활동</h3>
-            <p>최근에 본 영화나 구매한 블루레이 목록이 여기에 표시됩니다.</p>
-          </Panel>
-        </Section>
 
         {/* 설정 */}
         <Section>

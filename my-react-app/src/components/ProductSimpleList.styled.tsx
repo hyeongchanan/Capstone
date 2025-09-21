@@ -28,18 +28,29 @@ export const ScrollButton = styled.button.withConfig({
   top: 0;
   bottom: 0;
   ${(props) => (props.left ? "left: 0;" : "right: 0;")}
-  width: 50px; /* 세로 전체를 덮을 너비 */
-  background: rgba(255, 255, 255, 0); /* 기본 투명 */
+  width: 50px;
+  background: linear-gradient(90deg, ${props => props.left ? 'rgba(28, 118, 207, 0.1)' : 'transparent'}, ${props => props.left ? 'transparent' : 'rgba(28, 118, 207, 0.1)'});
   border: none;
   cursor: pointer;
   font-size: 20px;
   z-index: 10;
-  transition: background 0.2s, opacity 0.2s;
-  opacity: 0; /* 기본 숨김 */
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0;
+  color: ${colors.mainBlue};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(5px);
 
   &:hover {
-    background: rgba(255, 255, 255, 0.2);
-    opacity: 1; /* hover 시 표시 */
+    background: linear-gradient(90deg, ${props => props.left ? 'rgba(28, 118, 207, 0.2)' : 'transparent'}, ${props => props.left ? 'transparent' : 'rgba(28, 118, 207, 0.2)'});
+    opacity: 1;
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(28, 118, 207, 0.3);
+  }
+
+  &:active {
+    transform: scale(0.95);
   }
 `;
 export const ProductWrapper = styled.div`
@@ -96,11 +107,29 @@ export const ListWrapper = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.25s ease;
-  border-radius: 3px;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    transition: left 0.5s;
+  }
 
   &:hover {
-    height: 432px;            /* hover 시 높이 증가 */
-    box-shadow: 0 4px 4px rgba(126, 126, 126, 0.18);
+    height: 432px;
+    box-shadow: 10px 10px 40px rgba(28, 118, 207, 0.09);
+    transform: translateY(-4px);
+    
+    &::before {
+      left: 100%;
+    }
   }
 `;

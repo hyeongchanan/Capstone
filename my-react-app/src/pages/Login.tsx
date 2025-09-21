@@ -16,8 +16,6 @@ import { NoMenuBar } from "../style/common.styled";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-const USER = "user";
-
 const Login = () => {
   const [usernameOrEmail, setUsernameOrEmail] = useState("");
   const [password, setPassword] = useState("");

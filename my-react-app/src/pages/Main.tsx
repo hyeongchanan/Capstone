@@ -1,21 +1,19 @@
-
-import React, { Suspense, useState } from 'react';
-import ProductCard from '../components/ProductCard';
-import ProductSimpleList from '../components/ProductSimpleList';
-import { BasicBase, EmptyBox, Spacer } from '../style/common.styled';
-import { 
-  ProductsSection, 
-  SubTitle, 
+import React, { Suspense, useState } from "react";
+import ProductCard from "../components/ProductCard";
+import ProductSimpleList from "../components/ProductSimpleList";
+import { BasicBase, EmptyBox, Spacer } from "../style/common.styled";
+import {
+  ProductsSection,
+  SubTitle,
   SectionDivider,
-  BackgroundPattern
-} from './Main.styled';
-import MenuBar from '../components/MenuBar';
-import MainTopBar from '../components/main/MainTopBar';
-import { ErrorBoundary } from 'react-error-boundary';
-import Loading from '../components/Loading';
-import RecommendedList from './RecommendedList';
-import RecommendationSection from '../components/RecommendationSection';
-
+  BackgroundPattern,
+} from "./Main.styled";
+import MenuBar from "../components/MenuBar";
+import MainTopBar from "../components/main/MainTopBar";
+import { ErrorBoundary } from "react-error-boundary";
+import Loading from "../components/Loading";
+import RecommendedList from "./RecommendedList";
+import RecommendationSection from "../components/RecommendationSection";
 
 type Product = {
   id: number;
@@ -25,35 +23,46 @@ type Product = {
   mall: string;
 };
 
-
-
 const Main = () => {
-
-
   return (
     <>
       <BackgroundPattern />
       <MainTopBar />
       <Spacer h={48} />
       <BasicBase>
-        <RecommendationSection />
-        <SectionDivider />
-        
         <div style={{ width: "100%" }}>
-          <SubTitle>🔥 인기순</SubTitle>
+          <SubTitle>추천 상품</SubTitle>
         </div>
-          <ErrorBoundary fallback={<div>상품을 불러오는중 오류가 발생했습니다</div>}>
-            <Suspense fallback={<Loading />}>
-              <ProductSimpleList />
-            </Suspense>
-          </ErrorBoundary>
-        
+        <ErrorBoundary
+          fallback={<div>상품을 불러오는중 오류가 발생했습니다</div>}
+        >
+          <Suspense fallback={
+            <div>
+              추천 상품을 찾는 중이에요..
+              <Loading />
+            </div>
+            }>
+            <RecommendationSection />
+          </Suspense>
+        </ErrorBoundary>
         <SectionDivider />
-        <RecommendedList/>
+
+        <div style={{ width: "100%" }}>
+          <SubTitle>인기순</SubTitle>
+        </div>
+        <ErrorBoundary
+          fallback={<div>상품을 불러오는중 오류가 발생했습니다</div>}
+        >
+          <Suspense fallback={<Loading />}>
+            <ProductSimpleList />
+          </Suspense>
+        </ErrorBoundary>
+
+        <SectionDivider />
+        <RecommendedList />
       </BasicBase>
-
     </>
-  )
-}
+  );
+};
 
-export default Main
+export default Main;

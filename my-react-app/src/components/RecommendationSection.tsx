@@ -6,14 +6,14 @@ import { SubTitle } from '../pages/Main.styled';
 import * as S from './ProductSimpleList.styled';
 import Loading from './Loading';
 import { useNavigate } from 'react-router-dom';
+import { UseQueryResult } from '@tanstack/react-query';
+import { Product } from '../type/product';
+import { RecommendationResponse } from '../type/user';
+import { useUserReviews } from '../hook/useUserReviews';
 
-const RecommendationSection = () => {
-  const { token, me } = useAuth();
-  const { data, isLoading, error } = useRecommendations(me?.userId || null, token);
+const RecommendationContent: React.FC<{ userId: number; token: string }> = ({ userId, token }) => {
+  const { data, isLoading, error }: UseQueryResult<{ recommendations: RecommendationResponse; products: Product[] }, Error> = useRecommendations(userId, token);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
-  
-  console.log(me?.userId);
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
@@ -24,6 +24,51 @@ const RecommendationSection = () => {
       });
     }
   };
+
+  if (error) {
+    throw (error instanceof Error ? error : new Error('추천 데이터를 불러오는 중 오류가 발생했습니다.'));
+  }
+
+  if (isLoading) {
+    return (
+      <div style={{ width: "100%" }}>
+        <S.WhiteContainer>
+          <Loading />
+        </S.WhiteContainer>
+      </div>
+    );
+  }
+
+  if (!data?.products || data.products.length === 0) {
+    return (
+      <div style={{ width: "100%" }}>
+        <S.WhiteContainer>
+          추천 결과가 없습니다
+        </S.WhiteContainer>
+      </div>
+    );
+  }
+
+  return (
+    <S.ListWrapper>
+      <S.CarouselWrapper>
+        <S.ScrollButton left onClick={() => scroll("left")}>◀</S.ScrollButton>
+        <S.ProductWrapper>
+          <S.Grid ref={scrollRef}>
+            {data.products.map((product) => (
+              <ProuductCardSimple key={product.id} product={product} />
+            ))}
+          </S.Grid>
+        </S.ProductWrapper>
+        <S.ScrollButton onClick={() => scroll("right")}>▶</S.ScrollButton>
+      </S.CarouselWrapper>
+    </S.ListWrapper>
+  );
+};
+
+const RecommendationSection = () => {
+  const { token, me } = useAuth();
+  const navigate = useNavigate();
 
   if (!token || !me) {
     return (
@@ -39,65 +84,39 @@ const RecommendationSection = () => {
     );
   }
 
-  if (isLoading) {
-    return (
-      <div style={{ width: "100%" }}>
-        <SubTitle>개인 추천</SubTitle>
-        <S.ListWrapper>
-          <S.CarouselWrapper>
-            <S.ProductWrapper>
-              <Loading />
-            </S.ProductWrapper>
-          </S.CarouselWrapper>
-        </S.ListWrapper>
-      </div>
-    );
-  }
+  const { data: userReviews, isLoading: reviewsLoading } = useUserReviews(me.userId, token);
 
-  if (error) {
-    console.error('추천 시스템 에러:', error);
+  if (reviewsLoading) {
     return (
       <div style={{ width: "100%" }}>
-        <SubTitle>개인 추천 (오류 발생)</SubTitle>
         <S.WhiteContainer>
-          <div>추천을 불러오는데 실패했습니다</div>
-          <div style={{ fontSize: '12px', marginTop: '8px', color: '#999' }}>
-            {error.message || '서버 오류가 발생했습니다'}
-          </div>
+          <Loading />
         </S.WhiteContainer>
       </div>
     );
   }
 
-  if (!data?.products || data.products.length === 0) {
+  const reviewCount = userReviews?.length ?? 0;
+
+  if (reviewCount <= 5) {
     return (
       <div style={{ width: "100%" }}>
-        <SubTitle>개인 추천</SubTitle>
+        <SubTitle>개인 추천 안내</SubTitle>
         <S.WhiteContainer>
-          추천 결과가 없습니다
+          더 정확한 추천을 위해 먼저 온보딩을 진행해 주세요.
+          <S.LoginButton onClick={() => navigate('/static/Onboarding')}>
+            온보딩 하러 가기
+          </S.LoginButton>
         </S.WhiteContainer>
       </div>
     );
   }
 
   return (
-    <div style={{ width: "100%" }}>
-      <SubTitle>개인 추천</SubTitle>
-      <S.ListWrapper>
-        <S.CarouselWrapper>
-          <S.ScrollButton left onClick={() => scroll("left")}>◀</S.ScrollButton>
-          <S.ProductWrapper>
-            <S.Grid ref={scrollRef}>
-              {data.products.map((product) => (
-                <ProuductCardSimple key={product.id} product={product} />
-              ))}
-            </S.Grid>
-          </S.ProductWrapper>
-          <S.ScrollButton onClick={() => scroll("right")}>▶</S.ScrollButton>
-        </S.CarouselWrapper>
-      </S.ListWrapper>
-    </div>
+    <RecommendationContent userId={me.userId} token={token} />
   );
 };
 
 export default RecommendationSection;
+
+

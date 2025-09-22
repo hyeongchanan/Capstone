@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, UseQueryResult } from '@tanstack/react-query';
 import { runRecommendations } from '../api/salesAPI';
 import { getSale } from '../api/salesAPI';
 import { Product } from '../type/product';
@@ -25,8 +25,11 @@ const convertRecommendationsToProducts = async (
   return products;
 };
 
-export function useRecommendations(userId: number | null, token: string | null) {
-  return useQuery({
+export function useRecommendations(
+  userId: number | null,
+  token: string | null
+): UseQueryResult<{ recommendations: RecommendationResponse; products: Product[] }, Error> {
+  return useQuery<{ recommendations: RecommendationResponse; products: Product[] }, Error>({
     queryKey: ['recommendations', userId],
     queryFn: async () => {
       if (!userId || !token) {
@@ -42,6 +45,8 @@ export function useRecommendations(userId: number | null, token: string | null) 
       };
     },
     enabled: !!userId && !!token,
+    suspense: true,
+    useErrorBoundary: true,
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분
   });

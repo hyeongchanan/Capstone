@@ -9,8 +9,6 @@ export default function ProductSimpleList() {
   const { data: products } = useListSales(10);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const navigate = useNavigate();
-  const { user } = useAuth();
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
@@ -22,16 +20,6 @@ export default function ProductSimpleList() {
     }
   };
 
-  if (!user) {
-    return( 
-      <S.WhiteContainer>
-        로그인하고 추천을 받아보세요!
-        <S.LoginButton onClick={() => navigate('/static/Login')}>
-          login
-        </S.LoginButton>
-      </S.WhiteContainer>
-    )
-  }
 
   return (
     <S.ListWrapper>

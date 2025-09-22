@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useRef, useEffect, useMemo, useCallback, Suspense } from "react";
 import * as S from "./Onboarding.styled";
 import { useListSales, useSearchSale } from "../hook/useSales";
 import { useNavigate } from "react-router-dom";
@@ -6,14 +6,20 @@ import OnboardingCard from "../components/OnboardingCard";
 import ProductCard from "../components/ProductCard";
 import { NoMenuBar } from "../style/common.styled";
 import { Product } from "../type/product";
-import searchIcon from "../resource/img/search.svg";
+// import searchIcon from "../resource/img/search.svg";
+import Loading from "../components/Loading";
+import { useAuth } from "../context/AuthContext";
+import { useSubmitReview } from "../hook/useReviews";
 
-export default function Onboarding() {
+const OnboardingContent = () => {
   const { data: products } = useListSales(20);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isAutoScrolling, setIsAutoScrolling] = useState(true);
+  const { token, me } = useAuth();
+  const submitReviewMutation = useSubmitReview();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   // 검색 관련 상태
   const [searchKeyword, setSearchKeyword] = useState('');
@@ -98,10 +104,44 @@ export default function Onboarding() {
     }
   }, []);
 
-  const handleComplete = () => {
-    console.log("선택 완료:", selectedIds);
-    // 여기서 API 호출 또는 상태 저장 후 다음 페이지 이동
-    navigate("/");
+  const handleComplete = async () => {
+    if (!token || !me) {
+      alert("로그인이 필요합니다.");
+      navigate("/static/Login");
+      return;
+    }
+
+    if (selectedIds.length === 0) {
+      alert("최소 1개의 영화를 선택해주세요.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    
+    try {
+      // 선택한 각 영화에 대해 리뷰 생성 (5점으로 자동 설정)
+      const reviewPromises = selectedIds.map(salesId => 
+        submitReviewMutation.mutateAsync({
+          review: {
+            salesId: salesId,
+            rating: 5, // 온보딩에서 선택한 영화는 모두 5점으로 설정
+            reviewComment: null // 코멘트 없음
+          },
+          token: token
+        })
+      );
+
+      await Promise.all(reviewPromises);
+      
+      console.log("리뷰 생성 완료:", selectedIds);
+      alert("선호 영화가 등록되었습니다! 이제 맞춤 추천을 받아보세요.");
+      navigate("/");
+    } catch (error) {
+      console.error("리뷰 생성 실패:", error);
+      alert("리뷰 생성 중 오류가 발생했습니다. 다시 시도해주세요.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -147,7 +187,7 @@ export default function Onboarding() {
               onKeyDown={handleKeyPress}
             />
             <S.SearchButton onClick={handleSearch}>
-              <S.SearchIcon src={searchIcon} alt="search" />
+              <S.SearchIcon src="/src/resource/img/search.svg" alt="search" />
             </S.SearchButton>
           </S.SearchBoxWrapper>
         </S.SearchSection>
@@ -176,12 +216,36 @@ export default function Onboarding() {
       </S.SearchContainer>
 
       <S.CompleteButton
-        disabled={selectedIds.length === 0}
+        disabled={selectedIds.length === 0 || isSubmitting}
         onClick={handleComplete}
       >
-        완료 ({selectedIds.length}/5)
+        {isSubmitting ? "리뷰 생성 중..." : `완료 (${selectedIds.length}/5)`}
       </S.CompleteButton>
       </S.OnboardingWrapper>
     </NoMenuBar>
+  );
+};
+
+export default function Onboarding() {
+  return (
+    <Suspense fallback={
+      <NoMenuBar>
+        <div style={{ 
+          display: 'flex', 
+          justifyContent: 'center', 
+          alignItems: 'center', 
+          height: '100vh',
+          backgroundColor: '#fafafa'
+        }}>
+          <Loading 
+            type="enhanced" 
+            message="온보딩을 준비하고 있어요..."
+            showProgress={true}
+          />
+        </div>
+      </NoMenuBar>
+    }>
+      <OnboardingContent />
+    </Suspense>
   );
 }

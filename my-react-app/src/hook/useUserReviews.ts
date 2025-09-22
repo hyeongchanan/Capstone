@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { getReviewsByUserId, ReviewResponse } from '../api/reviewAPI';
 import { getSale } from '../api/salesAPI';
 import { Product } from '../type/product';
@@ -31,13 +31,13 @@ const fetchUserReviewsWithProducts = async (
 };
 
 // 사용자 리뷰 훅
-export function useUserReviews(userId: number | null, token: string | null) {
+export function useUserReviews(userId: number, token: string) {
   return useQuery({
     queryKey: ['userReviews', userId],
-    queryFn: () => fetchUserReviewsWithProducts(userId!, token!),
-    enabled: !!userId && !!token,
+    queryFn: () => fetchUserReviewsWithProducts(userId, token),
     staleTime: 2 * 60 * 1000, // 2분
     gcTime: 5 * 60 * 1000, // 5분
+    enabled: userId > 0 && !!token, // userId가 0보다 크고 token이 있을 때만 쿼리 실행
   });
 }
 

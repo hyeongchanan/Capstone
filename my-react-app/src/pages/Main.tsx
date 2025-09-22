@@ -14,6 +14,7 @@ import { ErrorBoundary } from "react-error-boundary";
 import Loading from "../components/Loading";
 import RecommendedList from "./RecommendedList";
 import RecommendationSection from "../components/RecommendationSection";
+import { WhiteContainer } from "../components/ProductSimpleList.styled";
 
 type Product = {
   id: number;
@@ -24,6 +25,7 @@ type Product = {
 };
 
 const Main = () => {
+
   return (
     <>
       <BackgroundPattern />
@@ -36,14 +38,7 @@ const Main = () => {
         <ErrorBoundary
           fallback={<div>상품을 불러오는중 오류가 발생했습니다</div>}
         >
-          <Suspense fallback={
-            <div>
-              추천 상품을 찾는 중이에요..
-              <Loading />
-            </div>
-            }>
-            <RecommendationSection />
-          </Suspense>
+          <RecommendationSection />
         </ErrorBoundary>
         <SectionDivider />
 
@@ -53,7 +48,14 @@ const Main = () => {
         <ErrorBoundary
           fallback={<div>상품을 불러오는중 오류가 발생했습니다</div>}
         >
-          <Suspense fallback={<Loading />}>
+          <Suspense fallback={
+            <WhiteContainer>
+              <Loading 
+                type="enhanced" 
+                message="인기 상품을 불러오고 있어요..."
+              />
+            </WhiteContainer>
+            }>
             <ProductSimpleList />
           </Suspense>
         </ErrorBoundary>

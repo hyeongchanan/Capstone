@@ -25,7 +25,7 @@ function App() {
       <Routes>
         <Route path="/static" element={<Main />} />
         <Route path="/static/Login" element={<Login/>} />
-        <Route path="/static/my" element={
+        <Route path="/static/My" element={
           <PrivateRoute>
             <My/>
           </PrivateRoute>} />

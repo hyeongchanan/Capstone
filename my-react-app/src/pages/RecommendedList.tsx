@@ -11,8 +11,7 @@ const RecommendedList: React.FC<{ topN?: number }> = ({ topN = 5 }) => {
 
   useEffect(() => {
     if (!me?.userId || !token) {
-      setError("사용자 정보가 없습니다.");
-      return;
+      return; // 인증되지 않은 상태에서는 아무것도 하지 않음
     }
 
     const fetchRecommendations = async () => {
@@ -32,6 +31,9 @@ const RecommendedList: React.FC<{ topN?: number }> = ({ topN = 5 }) => {
     fetchRecommendations();
   }, [me?.userId, token, topN]);
 
+  // 인증되지 않은 상태에서는 아무것도 표시하지 않음
+  if (!me?.userId || !token) return null;
+  
   if (loading) return <div>추천 아이템 로딩 중...</div>;
   if (error) return <div>{error}</div>;
   if (!recommendation) return <div>추천 데이터가 없습니다.</div>;

@@ -1,4 +1,4 @@
-import { useQuery, UseQueryResult } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery, UseQueryResult } from '@tanstack/react-query';
 import { runRecommendations } from '../api/salesAPI';
 import { getSale } from '../api/salesAPI';
 import { Product } from '../type/product';
@@ -45,8 +45,6 @@ export function useRecommendations(
       };
     },
     enabled: !!userId && !!token,
-    suspense: true,
-    useErrorBoundary: true,
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분
   });

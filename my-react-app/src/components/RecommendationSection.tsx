@@ -9,10 +9,11 @@ import { useNavigate } from 'react-router-dom';
 import { UseQueryResult } from '@tanstack/react-query';
 import { Product } from '../type/product';
 import { RecommendationResponse } from '../type/user';
-import { useUserReviews } from '../hook/useUserReviews';
+import { useUserReviews, UserReviewWithProduct } from '../hook/useUserReviews';
+
 
 const RecommendationContent: React.FC<{ userId: number; token: string }> = ({ userId, token }) => {
-  const { data, isLoading, error }: UseQueryResult<{ recommendations: RecommendationResponse; products: Product[] }, Error> = useRecommendations(userId, token);
+  const { data, error, isLoading }: UseQueryResult<{ recommendations: RecommendationResponse; products: Product[] }, Error> = useRecommendations(userId, token);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scroll = (direction: "left" | "right") => {
@@ -25,18 +26,22 @@ const RecommendationContent: React.FC<{ userId: number; token: string }> = ({ us
     }
   };
 
-  if (error) {
-    throw (error instanceof Error ? error : new Error('추천 데이터를 불러오는 중 오류가 발생했습니다.'));
-  }
-
+  // 추천 데이터를 불러오는 중일 때 로딩 표시
   if (isLoading) {
     return (
       <div style={{ width: "100%" }}>
         <S.WhiteContainer>
-          <Loading />
+          <Loading 
+            type="enhanced" 
+            message="추천 상품을 불러오는 중..."
+          />
         </S.WhiteContainer>
       </div>
     );
+  }
+
+  if (error) {
+    throw (error instanceof Error ? error : new Error('추천 데이터를 불러오는 중 오류가 발생했습니다.'));
   }
 
   if (!data?.products || data.products.length === 0) {
@@ -66,16 +71,54 @@ const RecommendationContent: React.FC<{ userId: number; token: string }> = ({ us
   );
 };
 
+// 사용자 리뷰 데이터를 처리하는 컴포넌트
+const UserReviewsHandler: React.FC<{ userId: number; token: string }> = ({ userId, token }) => {
+  const { data: userReviews, isLoading: reviewsLoading } = useUserReviews(userId, token);
+  const navigate = useNavigate();
+
+  // 리뷰 데이터를 불러오는 중일 때 로딩 표시
+  if (reviewsLoading) {
+    return (
+      <div style={{ width: "100%" }}>
+        <S.WhiteContainer>
+          <Loading 
+            type="enhanced" 
+            message="리뷰 데이터를 불러오는 중..."
+          />
+        </S.WhiteContainer>
+      </div>
+    );
+  }
+
+  const reviewCount = (userReviews as UserReviewWithProduct[])?.length ?? 0;
+
+  if (reviewCount < 5) {
+    return (
+      <div style={{ width: "100%" }}>
+        <SubTitle>개인 추천 안내</SubTitle>
+        <S.WhiteContainer>
+          추천을 위해 상품 리뷰를 진행해 주세요! 또는 온보딩을 진행해 주세요
+          <S.LoginButton onClick={() => navigate('/static/Onboarding')}>
+            Onboarding
+          </S.LoginButton>
+          <p>온보딩을 완료했는데도 이 메세지가 나온다면 새로고침을 눌러주세요</p>
+        </S.WhiteContainer>
+      </div>
+    );
+  }
+
+  return <RecommendationContent userId={userId} token={token} />;
+};
+
 const RecommendationSection = () => {
   const { token, me } = useAuth();
   const navigate = useNavigate();
-
+  
   if (!token || !me) {
     return (
       <div style={{ width: "100%" }}>
-        <SubTitle>개인 추천 (로그인 필요)</SubTitle>
         <S.WhiteContainer>
-          로그인하고 개인화 추천을 받아보세요!
+          로그인하고 맞춤 추천을 받아보세요!
           <S.LoginButton onClick={() => navigate('/static/Login')}>
             login
           </S.LoginButton>
@@ -84,37 +127,7 @@ const RecommendationSection = () => {
     );
   }
 
-  const { data: userReviews, isLoading: reviewsLoading } = useUserReviews(me.userId, token);
-
-  if (reviewsLoading) {
-    return (
-      <div style={{ width: "100%" }}>
-        <S.WhiteContainer>
-          <Loading />
-        </S.WhiteContainer>
-      </div>
-    );
-  }
-
-  const reviewCount = userReviews?.length ?? 0;
-
-  if (reviewCount <= 5) {
-    return (
-      <div style={{ width: "100%" }}>
-        <SubTitle>개인 추천 안내</SubTitle>
-        <S.WhiteContainer>
-          더 정확한 추천을 위해 먼저 온보딩을 진행해 주세요.
-          <S.LoginButton onClick={() => navigate('/static/Onboarding')}>
-            온보딩 하러 가기
-          </S.LoginButton>
-        </S.WhiteContainer>
-      </div>
-    );
-  }
-
-  return (
-    <RecommendationContent userId={me.userId} token={token} />
-  );
+  return <UserReviewsHandler userId={me.userId} token={token} />;
 };
 
 export default RecommendationSection;

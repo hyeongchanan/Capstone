@@ -16,16 +16,12 @@ import {
   Button,
   Grid,
   Card,
-  SlidingContainer,
   SlidingCard,
   ButtonSlidingWrapper,
   ButtonSlidingContainer,
   SlidingButton,
   Panel,
   Footer,
-  LoginRequiredContainer,
-  LoginRequiredTitle,
-  LoginRequiredMessage,
   UserRole,
   LoadingMessage,
   CardImageContainer,
@@ -43,8 +39,14 @@ import { BasicBase, MainSection, Spacer } from "../style/common.styled";
 const My = () => {
   const { logOut, me, token } = useAuth();
   const navigate = useNavigate();
-  const { data: userReviews, isLoading: reviewsLoading } = useUserReviews(me?.userId || null, token);
   const scrollRef = useRef<HTMLDivElement>(null);
+  
+  // me와 token이 있을 때만 useUserReviews 호출
+  const shouldFetchReviews = !!(me?.userId && token);
+  const { data: userReviews, isLoading: reviewsLoading } = useUserReviews(
+    me?.userId || 0, 
+    token || ""
+  );
 
   const handleLogOut = () => {
     logOut();
@@ -61,27 +63,7 @@ const My = () => {
     }
   };
 
-  // 로그인하지 않은 경우 처리
-  if (!token || !me) {
-    return (
-      <BasicBase>
-        <Spacer h={48}/>
-        <MainSection>
-          <Section>
-            <LoginRequiredContainer>
-              <LoginRequiredTitle>로그인이 필요합니다</LoginRequiredTitle>
-              <LoginRequiredMessage>
-                사용자 정보를 보려면 로그인해주세요.
-              </LoginRequiredMessage>
-              <Button primary onClick={() => navigate("/static/login")}>
-                로그인하러 가기
-              </Button>
-            </LoginRequiredContainer>
-          </Section>
-        </MainSection>
-      </BasicBase>
-    );
-  }
+  // PrivateRoute에서 이미 인증을 체크하므로 중복 체크 제거
 
   return (
     <BasicBase>
@@ -91,13 +73,13 @@ const My = () => {
         <Section>
           <Row>
             <Avatar>
-              {(me.username || me.usernameOrEmail || "사용자").charAt(0).toUpperCase()}
+              {(me?.username || me?.usernameOrEmail || "사용자").charAt(0).toUpperCase()}
             </Avatar>
             <UserInfo>
-              <h1>{me.username || me.usernameOrEmail || "사용자"}</h1>
-              <div className="email">{me.email || ""}</div>
+              <h1>{me?.username || me?.usernameOrEmail || "사용자"}</h1>
+              <div className="email">{me?.email || ""}</div>
               <UserRole>
-                {me.role || "일반 사용자"}
+                {me?.role || "일반 사용자"}
               </UserRole>
               <ButtonGroup>
                 <Button primary>프로필 수정</Button>

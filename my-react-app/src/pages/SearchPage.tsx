@@ -9,7 +9,7 @@ export default function SearchPage() {
   return (
     <>
       <BasicBase>
-        <Spacer h={60}/>
+        <Spacer h={70}/>
       <ErrorBoundary fallback={
         <div> 오류 발생
       </div>}>

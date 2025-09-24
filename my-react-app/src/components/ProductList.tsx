@@ -1,10 +1,6 @@
-import React, { Suspense, useEffect, useState } from "react";
-import { listMovies } from "../api/movieAPI";
 import * as S from "./ProductList.styled"; // 그대로 재활용 가능
 import ProductCard from "./ProductCard";
-import { Movie } from "../type/product";
-import Loading from "./Loading";
-import { useGetSale, useListSales, useSearchSale } from "../hook/useSales";
+import { useSearchSale } from "../hook/useSales";
 import { useParams } from "react-router-dom";
 
 export default function ProductList() {

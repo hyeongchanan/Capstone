@@ -2,8 +2,6 @@ import React, { useRef, useState, useMemo } from "react";
 import * as S from "./ProductSimpleList.styled";
 import ProuductCardSimple from "./ProductCardSimple";
 import { useInfinitePopularSales } from "../hook/useSales";
-import { useAuth } from "../context/AuthContext";
-import { useNavigate } from "react-router-dom";
 
 export default function ProductSimpleList() {
   const { data: allProducts } = useInfinitePopularSales(20);
@@ -27,7 +25,6 @@ export default function ProductSimpleList() {
       if (direction === "right" && currentScrollLeft >= maxScrollLeft - 10) {
         if (visibleCount < allProducts.length) {
           setVisibleCount(prev => Math.min(prev + 10, allProducts.length));
-          // 잠시 후 스크롤 실행 (상품이 추가된 후)
           setTimeout(() => {
             if (scrollRef.current) {
               scrollRef.current.scrollBy({

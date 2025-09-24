@@ -27,11 +27,10 @@ const Login = () => {
   const auth = useAuth();
   const toast = useToast();
 
-  // 이미 로그인된 상태라면 이전 페이지로 리다이렉트
   useEffect(() => {
     if (auth.token && auth.me) {
       const from = location.state?.from || "/static/";
-      navigate(from, { replace: true });
+      navigate(from, { replace: true }); // 이전 페이지
     }
   }, [auth.token, auth.me, navigate, location.state]);
 

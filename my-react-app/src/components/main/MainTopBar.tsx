@@ -123,6 +123,9 @@ const MainTopBar = () => {
           </NavBarInsideSectionL>
 
           <NavBarInsideSectionR>
+            <HeaderMenu onClick={() => navigate('/static/onboarding')}>
+              <IconImg src={heartIcon} alt="my" />
+            </HeaderMenu>
             <HeaderMenu onClick={() => navigate('/static/My')}>
               <IconImg src={userIcon} alt="my" />
             </HeaderMenu>

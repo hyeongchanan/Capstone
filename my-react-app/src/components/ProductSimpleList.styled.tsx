@@ -22,8 +22,8 @@ export const Grid = styled.div`
 `;
 
 export const ScrollButton = styled.button.withConfig({
-  shouldForwardProp: (prop) => !['left'].includes(prop),
-})<{ left?: boolean }>`
+  shouldForwardProp: (prop) => !['left', 'disabled'].includes(prop),
+})<{ left?: boolean; disabled?: boolean }>`
   position: absolute;
   top: 0;
   bottom: 0;
@@ -31,11 +31,11 @@ export const ScrollButton = styled.button.withConfig({
   width: 50px;
   background: linear-gradient(90deg, ${props => props.left ? 'rgba(28, 118, 207, 0.1)' : 'transparent'}, ${props => props.left ? 'transparent' : 'rgba(28, 118, 207, 0.1)'});
   border: none;
-  cursor: pointer;
+  cursor: ${props => props.disabled ? 'wait' : 'pointer'};
   font-size: 20px;
   z-index: 10;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  opacity: 0;
+  opacity: ${props => props.disabled ? '0.5' : '0'};
   color: ${colors.mainBlue};
   display: flex;
   align-items: center;
@@ -43,14 +43,21 @@ export const ScrollButton = styled.button.withConfig({
   backdrop-filter: blur(5px);
 
   &:hover {
-    background: linear-gradient(90deg, ${props => props.left ? 'rgba(28, 118, 207, 0.2)' : 'transparent'}, ${props => props.left ? 'transparent' : 'rgba(28, 118, 207, 0.2)'});
-    opacity: 1;
-    transform: scale(1.1);
-    box-shadow: 0 4px 12px rgba(28, 118, 207, 0.3);
+    background: ${props => props.disabled 
+      ? 'linear-gradient(90deg, rgba(28, 118, 207, 0.1), transparent)' 
+      : `linear-gradient(90deg, ${props.left ? 'rgba(28, 118, 207, 0.2)' : 'transparent'}, ${props.left ? 'transparent' : 'rgba(28, 118, 207, 0.2)'})`};
+    opacity: ${props => props.disabled ? '0.5' : '1'};
+    transform: ${props => props.disabled ? 'none' : 'scale(1.1)'};
+    box-shadow: ${props => props.disabled ? 'none' : '0 4px 12px rgba(28, 118, 207, 0.3)'};
   }
 
   &:active {
-    transform: scale(0.95);
+    transform: ${props => props.disabled ? 'none' : 'scale(0.95)'};
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.5;
   }
 `;
 export const ProductWrapper = styled.div`

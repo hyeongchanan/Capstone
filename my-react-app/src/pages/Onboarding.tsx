@@ -23,17 +23,17 @@ const OnboardingContent = () => {
   const submitReviewMutation = useSubmitReview();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { showToast } = useToast();
-  
+
   // 검색 관련 상태
   const [searchKeyword, setSearchKeyword] = useState('');
   const [debouncedSearchKeyword, setDebouncedSearchKeyword] = useState('');
   const [isSearching, setIsSearching] = useState(false);
-  
+
   // 디바운싱을 
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearchKeyword(searchKeyword);
-    }, 500); 
+    }, 500);
 
     return () => clearTimeout(timer);
   }, [searchKeyword]);
@@ -46,13 +46,13 @@ const OnboardingContent = () => {
   // 카드를 6개씩 그룹으로 나누고 화면을 꽉 채우도록 무한 순환
   const flowingProducts = useMemo(() => {
     if (!products || products.length === 0) return [];
-    
+
     // 6개씩 그룹으로 나누기
     const groups: Product[][] = [];
     for (let i = 0; i < products.length; i += 6) {
       groups.push(products.slice(i, i + 6));
     }
-    
+
     // 각 그룹을 충분히 반복해서 화면을 꽉 채우도록 (8번 반복)
     // 하지만 첫 번째 반복은 화면 밖에서 시작하도록 조정
     return groups.map((group, groupIndex) => ({
@@ -67,8 +67,8 @@ const OnboardingContent = () => {
         prev.includes(id)
           ? prev.filter((pid) => pid !== id)
           : prev.length < 5
-          ? [...prev, id]
-          : prev // 5개까지만 선택 가능
+            ? [...prev, id]
+            : prev // 5개까지만 선택 가능
     );
   }, []);
 
@@ -110,22 +110,22 @@ const OnboardingContent = () => {
     }
 
     setIsSubmitting(true);
-    
+
     try {
       // 선택한 각 영화에 대해 리뷰 생성 (5점으로 자동 설정)
-      const reviewPromises = selectedIds.map(salesId => 
+      const reviewPromises = selectedIds.map(salesId =>
         submitReviewMutation.mutateAsync({
           review: {
             salesId: salesId,
-            rating: 5, 
-            reviewComment: null 
+            rating: 5,
+            reviewComment: null
           },
           token: token
         })
       );
 
       await Promise.all(reviewPromises);
-      
+
 
       showToast("선호 영화가 등록되었습니다! 이제 맞춤 추천을 받아보세요.", "success");
       navigate("/static");
@@ -141,79 +141,82 @@ const OnboardingContent = () => {
     <NoMenuBar>
       <S.OnboardingWrapper>
 
-      <S.Title>좋아하는 영화를 선택해주세요 (최소 5개)</S.Title>
-      <S.SelectedCount>
-        {selectedIds.length}/5 선택됨
-      </S.SelectedCount>
-      
-      <S.FlowingContainer>
-        {flowingProducts.map((group, groupIndex) => (
-          <S.FlowingRow 
-            key={groupIndex}
-            direction={group.direction}
-            rowIndex={groupIndex}
-          >
-            {group.products.map((p, index) => (
-              <OnboardingCard
-                key={`${p.id}-${index}`}
-                product={p}
-                isSelected={selectedIds.includes(p.id)}
-                onClick={() => toggleSelect(p.id)}
-                animationDelay={groupIndex * 0.6 + (index % 6) * 0.1}
+        <S.Title>좋아하는 영화를 선택해주세요 (최소 5개)</S.Title>
+        <S.SelectedCount>
+          {selectedIds.length}/5 선택됨
+        </S.SelectedCount>
+
+        {/* 검색 섹션 */}
+        <S.SearchContainer>
+          <S.SearchSection>
+            <S.SearchTitle>원하는 영화를 검색해보세요</S.SearchTitle>
+            <S.SearchSubtitle>당신의 인생영화를 찾아보세요!</S.SearchSubtitle>
+            <S.SearchBoxWrapper>
+              <S.SearchInput
+                type="text"
+                value={searchKeyword}
+                onChange={handleInputChange}
+                placeholder="영화 제목을 입력하세요"
+                onKeyDown={handleKeyPress}
               />
-            ))}
-          </S.FlowingRow>
-        ))}
-      </S.FlowingContainer>
+              <S.SearchButton onClick={handleSearch}>
 
-      {/* 검색 섹션 */}
-      <S.SearchContainer>
-        <S.SearchSection>
-          <S.SearchTitle>원하는 영화를 직접 검색해보세요</S.SearchTitle>
-          <S.SearchSubtitle>당신의 인생영화를 찾아보세요!</S.SearchSubtitle>
-          <S.SearchBoxWrapper>
-            <S.SearchInput
-              type="text"
-              value={searchKeyword}
-              onChange={handleInputChange}
-              placeholder="영화 제목을 입력하세요"
-              onKeyDown={handleKeyPress}
-            />
-            <S.SearchButton onClick={handleSearch}>
+              </S.SearchButton>
+            </S.SearchBoxWrapper>
+          </S.SearchSection>
 
-            </S.SearchButton>
-          </S.SearchBoxWrapper>
-        </S.SearchSection>
-        
-        {isSearching && (
-          <S.SearchResults>
-            <S.SearchResultsTitle>검색 결과</S.SearchResultsTitle>
-            {!searchResults ? (
-              <S.NoResults>검색 중...</S.NoResults>
-            ) : (searchResults as Product[]).length === 0 ? (
-              <S.NoResults>검색 결과가 없습니다</S.NoResults>
-            ) : (
-              <S.SearchGrid>
-                {(searchResults as Product[]).map((product) => (
-                  <OnboardingCard
-                    key={product.id}
-                    product={product}
-                    isSelected={selectedIds.includes(product.id)}
-                    onClick={() => toggleSelect(product.id)}
-                  />
-                ))}
-              </S.SearchGrid>
-            )}
-          </S.SearchResults>
-        )}
-      </S.SearchContainer>
+          {isSearching && (
+            <S.SearchResults>
+              <S.SearchResultsTitle>검색 결과</S.SearchResultsTitle>
+              {!searchResults ? (
+                <S.NoResults>검색 중...</S.NoResults>
+              ) : (searchResults as Product[]).length === 0 ? (
+                <S.NoResults>검색 결과가 없습니다</S.NoResults>
+              ) : (
+                <S.SearchGrid>
+                  {(searchResults as Product[]).map((product) => (
+                    <OnboardingCard
+                      key={product.id}
+                      product={product}
+                      isSelected={selectedIds.includes(product.id)}
+                      onClick={() => toggleSelect(product.id)}
+                    />
+                  ))}
+                </S.SearchGrid>
+              )}
+            </S.SearchResults>
+          )}
+        </S.SearchContainer>
 
-      <S.CompleteButton
-        disabled={selectedIds.length < 5 || isSubmitting}
-        onClick={handleComplete}
-      >
-        {isSubmitting ? "리뷰 생성 중..." : `완료 (${selectedIds.length}/5)`}
-      </S.CompleteButton>
+
+
+        <S.FlowingContainer>
+          {flowingProducts.map((group, groupIndex) => (
+            <S.FlowingRow
+              key={groupIndex}
+              direction={group.direction}
+              rowIndex={groupIndex}
+            >
+              {group.products.map((p, index) => (
+                <OnboardingCard
+                  key={`${p.id}-${index}`}
+                  product={p}
+                  isSelected={selectedIds.includes(p.id)}
+                  onClick={() => toggleSelect(p.id)}
+                  animationDelay={groupIndex * 0.6 + (index % 6) * 0.1}
+                />
+              ))}
+            </S.FlowingRow>
+          ))}
+        </S.FlowingContainer>
+
+
+        <S.CompleteButton
+          disabled={selectedIds.length < 5 || isSubmitting}
+          onClick={handleComplete}
+        >
+          {isSubmitting ? "리뷰 생성 중..." : `완료 (${selectedIds.length}/5)`}
+        </S.CompleteButton>
       </S.OnboardingWrapper>
       <Footer>
         © 2025 pusan national university capstone project Blu-ray Recommender
@@ -226,15 +229,15 @@ export default function Onboarding() {
   return (
     <Suspense fallback={
       <NoMenuBar>
-        <div style={{ 
-          display: 'flex', 
-          justifyContent: 'center', 
-          alignItems: 'center', 
+        <div style={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
           height: '100vh',
           backgroundColor: '#fafafa'
         }}>
-          <Loading 
-            type="enhanced" 
+          <Loading
+            type="enhanced"
             message="온보딩을 준비하고 있어요..."
             showProgress={true}
           />

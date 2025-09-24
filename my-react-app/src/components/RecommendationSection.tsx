@@ -1,26 +1,71 @@
-import React, { useRef, useState, useMemo } from 'react';
+import React, { useRef, useState, useMemo, useCallback, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useInfiniteRecommendations } from '../hook/useRecommendations';
+import { useInfiniteRecommendations, ProductWithReason } from '../hook/useRecommendations';
+import { runRecommendations, getSale } from '../api/salesAPI';
 import ProuductCardSimple from './ProductCardSimple';
-import { SubTitle } from '../pages/Main.styled';
 import * as S from './ProductSimpleList.styled';
 import Loading from './Loading';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { UseQueryResult } from '@tanstack/react-query';
-import { Product } from '../type/product';
-import { RecommendationResponse } from '../type/user';
 import { useUserReviews, UserReviewWithProduct } from '../hook/useUserReviews';
 
 
 const RecommendationContent: React.FC<{ userId: number; token: string }> = ({ userId, token }) => {
-  const { data, error, isLoading }: UseQueryResult<{ recommendations: RecommendationResponse; products: Product[] }, Error> = useInfiniteRecommendations(userId, token);
-  const [visibleCount, setVisibleCount] = useState(10);
+  const { data, error, isLoading } = useInfiniteRecommendations(userId, token);
+  const [allProducts, setAllProducts] = useState<ProductWithReason[]>([]);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   
-  // 현재 보여줄 상품들만 필터링
+  // 초기 데이터가 로드되면 allProducts에 설정
+  useEffect(() => {
+    if (data?.productsWithReasons && allProducts.length === 0) {
+      setAllProducts(data.productsWithReasons);
+    }
+  }, [data?.productsWithReasons, allProducts.length]);
+
+  // 현재 보여줄 상품들
   const visibleProducts = useMemo(() => {
-    return data?.products ? data.products.slice(0, visibleCount) : [];
-  }, [data?.products, visibleCount]);
+    return allProducts.map(item => ({
+      product: item.product,
+      recommendReason: item.reason
+    }));
+  }, [allProducts]);
+
+  // 더 많은 상품 로드
+  const loadMoreProducts = useCallback(async () => {
+    if (isLoadingMore) return;
+    
+    setIsLoadingMore(true);
+    try {
+      const newCount = allProducts.length + 5;
+      
+      // 추천 API 호출
+      const recommendations = await runRecommendations(userId, token, newCount);
+      
+      // 새로운 상품들을 기존 목록에 추가
+      const newProducts = recommendations.results.slice(allProducts.length);
+      const newProductsWithDetails = await Promise.all(
+        newProducts.map(async (item: any) => {
+          if (item.saleId) {
+            try {
+              const product = await getSale(item.saleId);
+              return { product, reason: item.reason || null };
+            } catch (error) {
+              console.warn(`Sale ID ${item.saleId}를 가져올 수 없습니다:`, error);
+              return null;
+            }
+          }
+          return null;
+        })
+      );
+      
+      const validNewProducts = newProductsWithDetails.filter(Boolean);
+      setAllProducts(prev => [...prev, ...validNewProducts]);
+    } catch (error) {
+      console.error('추가 상품 로딩 실패:', error);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }, [allProducts.length, isLoadingMore, userId, token]);
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
@@ -30,19 +75,8 @@ const RecommendationContent: React.FC<{ userId: number; token: string }> = ({ us
       
       // 오른쪽으로 스크롤할 때 끝에 도달했으면 더 많은 상품 로드
       if (direction === "right" && currentScrollLeft >= maxScrollLeft - 10) {
-        if (data?.products && visibleCount < data.products.length) {
-          setVisibleCount(prev => Math.min(prev + 5, data.products.length));
-          // 잠시 후 스크롤 실행 (상품이 추가된 후)
-          setTimeout(() => {
-            if (scrollRef.current) {
-              scrollRef.current.scrollBy({
-                left: width,
-                behavior: "smooth",
-              });
-            }
-          }, 100);
-          return;
-        }
+        loadMoreProducts();
+        return;
       }
       
       scrollRef.current.scrollBy({
@@ -70,7 +104,7 @@ const RecommendationContent: React.FC<{ userId: number; token: string }> = ({ us
     throw (error instanceof Error ? error : new Error('추천 데이터를 불러오는 중 오류가 발생했습니다.'));
   }
 
-  if (!data?.products || data.products.length === 0) {
+  if (!data?.productsWithReasons || data.productsWithReasons.length === 0) {
     return (
       <div style={{ width: "100%" }}>
         <S.WhiteContainer>
@@ -86,12 +120,32 @@ const RecommendationContent: React.FC<{ userId: number; token: string }> = ({ us
         <S.ScrollButton left onClick={() => scroll("left")}>◀</S.ScrollButton>
         <S.ProductWrapper>
           <S.Grid ref={scrollRef}>
-            {visibleProducts.map((product) => (
-              <ProuductCardSimple key={product.id} product={product} />
+            {visibleProducts.map(({ product, recommendReason }) => (
+              <ProuductCardSimple key={product.id} product={product} recommendReason={recommendReason} />
             ))}
+            {/* 추가 로딩 중일 때 로딩 표시 */}
+            {isLoadingMore && (
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minWidth: '200px',
+                height: '300px',
+                background: 'rgba(255, 255, 255, 0.1)',
+                borderRadius: '12px',
+                margin: '0 8px'
+              }}>
+                <Loading type="default" message="더 많은 추천을 불러오는 중..." />
+              </div>
+            )}
           </S.Grid>
         </S.ProductWrapper>
-        <S.ScrollButton onClick={() => scroll("right")}>▶</S.ScrollButton>
+        <S.ScrollButton 
+          onClick={() => scroll("right")}
+          disabled={isLoadingMore}
+        >
+          ▶
+        </S.ScrollButton>
       </S.CarouselWrapper>
     </S.ListWrapper>
   );

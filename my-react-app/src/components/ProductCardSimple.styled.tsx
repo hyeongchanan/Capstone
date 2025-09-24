@@ -1,7 +1,27 @@
 import styled from "styled-components";
 import { colors } from "../style/themes";
 
+export const ReasonTooltip = styled.div`
+  position: absolute;
+  top: -50px;
+  left: 0;
+  background: red;
+  color: white;
+  padding: 10px;
+  font-size: 14px;
+  z-index: 9999;
+  border: 2px solid blue;
+`;
 
+
+export const ReasonIcon = styled.span`
+  margin-right: 4px;
+  font-size: 14px;
+`;
+
+export const ReasonText = styled.span`
+  font-weight: 500;
+`;
 
 export const Info = styled.div`
   position: absolute;
@@ -48,6 +68,7 @@ export const Card = styled.div`
     transform: translateY(0);
     opacity: 1;
   }
+
 `;
 
 
@@ -111,4 +132,18 @@ export const OriginalPrice = styled.span`
   text-decoration: line-through;
 `;
 
+export const Tooltip = styled.div`
+  position: fixed;
+  background: rgba(255, 255, 255, 0.64);
+  color: #333;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  z-index: 10;
+  max-width: 250px;
+  white-space: normal;
+  word-wrap: break-word;
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+`;
 

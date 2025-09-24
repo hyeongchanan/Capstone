@@ -13,22 +13,27 @@ import {
   ErrorMessage,
 } from "./Login.styled";
 import { NoMenuBar } from "../style/common.styled";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
+import { Logo } from "./Signup.styled";
 
 const Login = () => {
   const [usernameOrEmail, setUsernameOrEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const navigate = useNavigate();
+  const location = useLocation();
   const auth = useAuth();
+  const toast = useToast();
 
-  // 이미 로그인된 상태라면 마이페이지로 리다이렉트
+  // 이미 로그인된 상태라면 이전 페이지로 리다이렉트
   useEffect(() => {
     if (auth.token && auth.me) {
-      navigate("/static/My");
+      const from = location.state?.from || "/static/";
+      navigate(from, { replace: true });
     }
-  }, [auth.token, auth.me, navigate]);
+  }, [auth.token, auth.me, navigate, location.state]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,17 +41,25 @@ const Login = () => {
     
     try {
       await auth.logIn(usernameOrEmail, password);
-      navigate("/static/My");
+      
+      toast.showSuccess("로그인에 성공했습니다!");
+      
+      // 잠시 후 이전 페이지로 이동
+      setTimeout(() => {
+        const from = location.state?.from || "/static/";
+        navigate(from, { replace: true });
+      }, 1000);
     } catch (error) {
       console.log("에러");
       console.log((error as Error).message);
-      setMessage("로그인에 실패했습니다. 아이디와 비밀번호를 확인해주세요.");
+      toast.showError("로그인에 실패했습니다. 아이디와 비밀번호를 확인해주세요.");
     }
   };
 
   return (
     <NoMenuBar>
       <Container>
+        <Logo onClick={() => navigate("/static/")}>L.B</Logo>
         <LoginBox>
           <Title>LOGIN</Title>
           
@@ -70,7 +83,6 @@ const Login = () => {
             </Button>
           </LoginForm>
 
-          {message && <ErrorMessage>{message}</ErrorMessage>}
 
           <EasyLogin>
             간편하게 시작하기

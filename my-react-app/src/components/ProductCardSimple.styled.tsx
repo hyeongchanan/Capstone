@@ -36,6 +36,7 @@ export const Card = styled.div`
   transition: all 0.25s ease;
   display: flex;
   flex-direction: column;
+  user-select: none;          /* 드래그 시 텍스트 선택 방지 */
 
   &:hover {
     flex: 0 0 300px;          /* hover 시 너비 증가 */

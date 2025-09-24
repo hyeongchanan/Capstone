@@ -12,6 +12,19 @@ export const BasicBase = styled.div`
     min-width: 320px;
     max-width: 1280px;
 `
+export const BackgroundPattern = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    radial-gradient(circle at 20% 80%, rgba(28, 118, 207, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(28, 118, 207, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 40% 40%, rgba(28, 118, 207, 0.03) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: -1;
+`;
 
 export const MainSection = styled.div`
     width: 100%;
@@ -41,3 +54,14 @@ export const NoMenuBar = styled.div`
   position: relative;
   z-index: 10;
 `
+
+
+export const Footer = styled.footer`
+  margin-top: 60px;
+  padding: 32px 20px;
+  color: #666;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 1;
+`;

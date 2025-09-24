@@ -103,24 +103,20 @@ export const ButtonGroup = styled.div`
   margin-top: 16px;
 `;
 
-export const Button = styled.button.withConfig({
-  shouldForwardProp: (prop) => !['primary'].includes(prop),
-})<{ primary?: boolean }>`
+export const Button = styled.button`
   padding: 12px 20px;
-  border: ${props => props.primary ? 'none' : `1px solid ${colors.mainBlue}`};
-  background: ${props => props.primary ? colors.mainBlue : 'transparent'};
-  color: ${props => props.primary ? 'white' : colors.mainBlue};
+  border: 2px solid ${colors.mainBlue};
+  background: ${colors.mainBlue};
+  color: white;
   border-radius: 6px;
   cursor: pointer;
   font-weight: 500;
   font-size: 14px;
   transition: all 0.2s ease;
-  box-shadow: ${props => props.primary ? '0 1px 2px rgba(28, 118, 207, 0.1)' : 'none'};
 
   &:hover {
-    background: ${props => props.primary ? colors.mainDeepBlue : colors.mainBlue};
-    color: white;
-    box-shadow: ${props => props.primary ? '0 2px 4px rgba(28, 118, 207, 0.2)' : '0 1px 2px rgba(28, 118, 207, 0.1)'};
+    background: white;
+    color: ${colors.mainBlue};
   }
 `;
 
@@ -235,15 +231,6 @@ export const Panel = styled.div`
   }
 `;
 
-export const Footer = styled.footer`
-  margin-top: 60px;
-  padding: 32px 20px;
-  color: #666;
-  text-align: center;
-  background: #fafafa;
-  font-size: 14px;
-  font-weight: 500;
-`;
 
 // 버튼 방식 슬라이딩 컨테이너
 export const ButtonSlidingWrapper = styled.div`

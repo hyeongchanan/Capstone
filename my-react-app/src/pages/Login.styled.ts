@@ -11,6 +11,7 @@ export const Container = styled.div`
   position: relative;
 `;
 
+
 export const TopContainer = styled.div`
   display: flex;
   flex-direction: column;
@@ -71,7 +72,7 @@ export const Input = styled.input`
 `;
 export const Button = styled.button`
   height: 48px;
-  background-color: #0084ffff;
+  background-color: ${colors.mainLightBlue};
   color: white;
   font-size: 16px;
   border: none;

@@ -1,36 +1,39 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback, Suspense } from "react";
 import * as S from "./Onboarding.styled";
-import { useListSales, useSearchSale } from "../hook/useSales";
-import { useNavigate } from "react-router-dom";
+import { usePopularSales, useSearchSale } from "../hook/useSales";
+import { useNavigate, useLocation } from "react-router-dom";
 import OnboardingCard from "../components/OnboardingCard";
 import ProductCard from "../components/ProductCard";
-import { NoMenuBar } from "../style/common.styled";
+import { Footer, NoMenuBar } from "../style/common.styled";
 import { Product } from "../type/product";
 // import searchIcon from "../resource/img/search.svg";
 import Loading from "../components/Loading";
 import { useAuth } from "../context/AuthContext";
 import { useSubmitReview } from "../hook/useReviews";
+import { useToast } from "../context/ToastContext";
 
 const OnboardingContent = () => {
-  const { data: products } = useListSales(20);
+  const { data: products } = usePopularSales(60);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const navigate = useNavigate();
+  const location = useLocation();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isAutoScrolling, setIsAutoScrolling] = useState(true);
   const { token, me } = useAuth();
   const submitReviewMutation = useSubmitReview();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { showToast } = useToast();
   
   // 검색 관련 상태
   const [searchKeyword, setSearchKeyword] = useState('');
   const [debouncedSearchKeyword, setDebouncedSearchKeyword] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   
-  // 디바운싱을 위한 useEffect
+  // 디바운싱을 
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearchKeyword(searchKeyword);
-    }, 500); // 500ms 디바운싱
+    }, 500); 
 
     return () => clearTimeout(timer);
   }, [searchKeyword]);
@@ -69,17 +72,7 @@ const OnboardingContent = () => {
     );
   }, []);
 
-  const scroll = (direction: "left" | "right") => {
-    if (scrollRef.current) {
-      const width = scrollRef.current.clientWidth;
-      scrollRef.current.scrollBy({
-        left: direction === "right" ? width : -width,
-        behavior: "smooth",
-      });
-    }
-  };
 
-  // 마우스 이벤트 제거 - 계속 순환하도록
 
   // 검색 핸들러
   const handleSearch = useCallback(() => {
@@ -106,13 +99,13 @@ const OnboardingContent = () => {
 
   const handleComplete = async () => {
     if (!token || !me) {
-      alert("로그인이 필요합니다.");
-      navigate("/static/Login");
+      showToast("로그인이 필요합니다.", "error");
+      navigate("/static/Login", { state: { from: location.pathname } });
       return;
     }
 
-    if (selectedIds.length === 0) {
-      alert("최소 1개의 영화를 선택해주세요.");
+    if (selectedIds.length < 5) {
+      showToast("최소 5개의 영화를 선택해주세요.", "warning");
       return;
     }
 
@@ -124,8 +117,8 @@ const OnboardingContent = () => {
         submitReviewMutation.mutateAsync({
           review: {
             salesId: salesId,
-            rating: 5, // 온보딩에서 선택한 영화는 모두 5점으로 설정
-            reviewComment: null // 코멘트 없음
+            rating: 5, 
+            reviewComment: null 
           },
           token: token
         })
@@ -133,12 +126,12 @@ const OnboardingContent = () => {
 
       await Promise.all(reviewPromises);
       
-      console.log("리뷰 생성 완료:", selectedIds);
-      alert("선호 영화가 등록되었습니다! 이제 맞춤 추천을 받아보세요.");
-      navigate("/");
+
+      showToast("선호 영화가 등록되었습니다! 이제 맞춤 추천을 받아보세요.", "success");
+      navigate("/static");
     } catch (error) {
-      console.error("리뷰 생성 실패:", error);
-      alert("리뷰 생성 중 오류가 발생했습니다. 다시 시도해주세요.");
+
+      showToast("리뷰 생성 중 오류가 발생했습니다. 다시 시도해주세요.", "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -148,7 +141,7 @@ const OnboardingContent = () => {
     <NoMenuBar>
       <S.OnboardingWrapper>
 
-      <S.Title>좋아하는 영화를 선택해주세요 (최대 5개)</S.Title>
+      <S.Title>좋아하는 영화를 선택해주세요 (최소 5개)</S.Title>
       <S.SelectedCount>
         {selectedIds.length}/5 선택됨
       </S.SelectedCount>
@@ -187,7 +180,7 @@ const OnboardingContent = () => {
               onKeyDown={handleKeyPress}
             />
             <S.SearchButton onClick={handleSearch}>
-              <S.SearchIcon src="/src/resource/img/search.svg" alt="search" />
+
             </S.SearchButton>
           </S.SearchBoxWrapper>
         </S.SearchSection>
@@ -216,12 +209,15 @@ const OnboardingContent = () => {
       </S.SearchContainer>
 
       <S.CompleteButton
-        disabled={selectedIds.length === 0 || isSubmitting}
+        disabled={selectedIds.length < 5 || isSubmitting}
         onClick={handleComplete}
       >
         {isSubmitting ? "리뷰 생성 중..." : `완료 (${selectedIds.length}/5)`}
       </S.CompleteButton>
       </S.OnboardingWrapper>
+      <Footer>
+        © 2025 pusan national university capstone project Blu-ray Recommender
+      </Footer>
     </NoMenuBar>
   );
 };

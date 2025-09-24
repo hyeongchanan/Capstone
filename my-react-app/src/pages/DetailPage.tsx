@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import * as S from "./DetailPage.styled";
 import { Product } from "../type/product";
 import { usegetMovie } from "../hook/useMovie";
-import { BasicBase, Spacer } from "../style/common.styled";
+import { BasicBase, Footer, Spacer } from "../style/common.styled";
 import { useAuth } from "../context/AuthContext";
 import { useReviewsBySalesId, useSubmitReview } from "../hook/useReviews";
 import StarRating from "../components/StarRating";
@@ -66,8 +66,9 @@ export default function DetailPage() {
   };
 
   return (
-    <BasicBase>
-      <Spacer h={70} />
+    <>
+      <BasicBase>
+        <Spacer h={70} />
       <S.Container>
 
         <S.TopSection>
@@ -246,7 +247,11 @@ export default function DetailPage() {
           </S.Meta>
         </S.Section>
 
-      </S.Container>
-    </BasicBase>
+        </S.Container>
+      </BasicBase>
+      <Footer>
+        © 2025 pusan national university capstone project Blu-ray Recommender
+      </Footer>
+    </>
   );
 }

@@ -21,9 +21,7 @@ export const signup = async (username: string, email: string, password: string) 
     const { data } = await axios.post(
       '/api/signup',
       { username, email, password },
-      { headers: { 'Content-Type': 'application/json' } 
-      
-    }
+      { headers: { 'Content-Type': 'application/json' } }
     );
     return data;
   } catch (err: any) {

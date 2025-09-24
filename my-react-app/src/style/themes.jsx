@@ -6,5 +6,6 @@ export const colors = {
   gray:       "rgb(255, 255, 255)",
   mainBlue :  "rgb(34, 132, 229)",
   mainWhiteBlue :  "rgba(70, 149, 218, 0.7)",
-  mainDeepBlue : "rgba(28, 118, 207, 1);"
+  mainDeepBlue : "rgba(28, 118, 207, 1);",
+  mainLightBlue : "#0084ffff",
 };

@@ -12,7 +12,8 @@ import {
   Logo,
 } from "./Signup.styled";
 import { useNavigate } from "react-router-dom";
-import { NoMenuBar } from "../style/common.styled";
+import { Footer, NoMenuBar } from "../style/common.styled";
+import { useToast } from "../context/ToastContext";
 
 const Signup: React.FC = () => {
   const [username, setUsername] = useState("");
@@ -21,7 +22,7 @@ const Signup: React.FC = () => {
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"success" | "error" | "">("");
   const navigate = useNavigate();
-
+  const toast = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,15 +35,19 @@ const Signup: React.FC = () => {
         email,
         password,
       });
-      setMessage(response.data || "회원가입 성공!");
-      setMessageType("success");
+      
+      toast.showSuccess(response.data || "회원가입이 완료되었습니다!");
+      
+      // 2초 후 로그인 페이지로 이동
+      setTimeout(() => {
+        navigate("/static/Login");
+      }, 2000);
     } catch (error: any) {
       if (error.response && error.response.data) {
-        setMessage(`에러: ${error.response.data}`);
+        toast.showError(`에러: ${error.response.data}`);
       } else {
-        setMessage("회원가입 중 오류가 발생했습니다.");
+        toast.showError("회원가입 중 오류가 발생했습니다.");
       }
-      setMessageType("error");
     }
   };
 
@@ -85,8 +90,10 @@ const Signup: React.FC = () => {
         <Button type="submit">회원가입</Button>
       </Form>
 
-      {message && <Message $type={messageType}>{message}</Message>}
     </Container>
+    <Footer>
+      © 2025 pusan national university capstone project Blu-ray Recommender
+    </Footer>
     </NoMenuBar>
   );
 };

@@ -79,6 +79,7 @@ export const TextBig = styled.h2`
 export const TextSmall = styled.p`
   font-size: 14px;
   font-weight: 300;
+  color: white;
   margin: 0 0 16px 0;
 `;
 
@@ -117,4 +118,53 @@ export const SearchImgDiv = styled.div`
 export const SearchImg = styled.img`
   width: 24px;
   height: 24px;
+`;
+
+export const DropdownMenu = styled.div`
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  z-index: 1000;
+  min-width: 180px;
+  margin-top: 8px;
+  animation: dropdownFadeIn 0.2s ease-out;
+  
+  @keyframes dropdownFadeIn {
+    0% {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+`;
+
+export const DropdownItem = styled.div`
+  padding: 12px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  transition: background-color 0.2s ease;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  
+  &:last-child {
+    border-bottom: none;
+  }
+  
+  &:hover {
+    background-color: #f8f9fa;
+    color: ${colors.mainBlue};
+  }
+  
+  &:active {
+    background-color: #e9ecef;
+  }
 `;

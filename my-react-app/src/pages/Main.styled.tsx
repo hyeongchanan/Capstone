@@ -175,16 +175,3 @@ export const AnimatedCard = styled.div`
 `;
 
 // 배경 패턴
-export const BackgroundPattern = styled.div`
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image: 
-    radial-gradient(circle at 20% 80%, rgba(28, 118, 207, 0.05) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(28, 118, 207, 0.05) 0%, transparent 50%),
-    radial-gradient(circle at 40% 40%, rgba(28, 118, 207, 0.03) 0%, transparent 50%);
-  pointer-events: none;
-  z-index: -1;
-`;

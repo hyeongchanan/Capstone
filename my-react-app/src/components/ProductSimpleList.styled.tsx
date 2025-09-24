@@ -65,7 +65,7 @@ export const LoginButton = styled.button`
   font-size: 16px;
   font-weight: 600;
   padding: 8px 18px;
-  border: 2px solid ${colors.mainBlue};
+  border: 2.5px solid ${colors.mainBlue};
   border-radius: 25px 30% 24px 52%; 
   cursor: pointer;
   transition: all 0.25s ease;

@@ -15,6 +15,8 @@ export async function searchSales(query: string): Promise<Product[]> {
   return await apiFetch(`/sales/search?${qs}`);
 }
 
+
+
 // 추천 API
 export async function runRecommendations(userId: number, token: string, topN: number = 5) {
   try {

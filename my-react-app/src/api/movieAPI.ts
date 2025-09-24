@@ -1,4 +1,4 @@
-import { Movie } from "../type/product";
+import { Movie, PopularMovie } from "../type/product";
 import apiFetch from "./apiFetch";
 
 export async function listMovies(): Promise<Movie[]> {
@@ -13,4 +13,9 @@ export async function getMovie(id : number) : Promise<Movie> {
 export async function searchMovies(query : string) {
   const qs = new URLSearchParams({ query }).toString();
   return await apiFetch(`/movies/search?${qs}`);
+}
+
+// 인기순 API
+export async function getPopularMovies(limit: number = 10): Promise<PopularMovie[]> {
+  return await apiFetch(`/movies/popular?limit=${limit}`);
 }

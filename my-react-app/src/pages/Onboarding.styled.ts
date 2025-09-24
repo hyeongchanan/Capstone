@@ -34,8 +34,8 @@ export const FlowingContainer = styled.div`
   position: relative;
   background-color: white;
   border-radius: 20px;
-
 `;
+
 
 export const FlowingRow = styled.div<{ direction: 'left' | 'right'; rowIndex: number }>`
   display: flex;
@@ -44,6 +44,12 @@ export const FlowingRow = styled.div<{ direction: 'left' | 'right'; rowIndex: nu
   animation: ${props => props.direction === 'right' ? 'flowRight' : 'flowLeft'} 60s linear infinite;
   margin-bottom: 20px;
   will-change: transform; /* GPU 가속을 위한 최적화 */
+  transition: animation-play-state 0.3s ease;
+  
+  /* 호버 시 애니메이션 일시정지 */
+  &:hover {
+    animation-play-state: paused;
+  }
   
   @keyframes flowRight {
     0% {
@@ -80,7 +86,6 @@ export const CompleteButton = styled.button`
   
   &:hover{
     background-color: ${colors.mainBlue};
-    transform: translateY(-2px);
     color: white;
     border:none;
   }
@@ -135,7 +140,7 @@ export const SearchSubtitle = styled.p`
 export const SearchBoxWrapper = styled.div`
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   max-width: 600px;
   margin: 0 auto 2rem;
 `;

@@ -4,9 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useUserReviews } from "../hook/useUserReviews";
 import StarRating from "../components/StarRating";
 import {
-  Header,
-  Nav,
-  NavLink,
+
   Section,
   SectionTitle,
   Row,
@@ -14,14 +12,12 @@ import {
   UserInfo,
   ButtonGroup,
   Button,
-  Grid,
-  Card,
+
   SlidingCard,
   ButtonSlidingWrapper,
   ButtonSlidingContainer,
   SlidingButton,
   Panel,
-  Footer,
   UserRole,
   LoadingMessage,
   CardImageContainer,
@@ -34,7 +30,7 @@ import {
   ReviewComment,
   ReviewDate,
 } from "./My.styled";
-import { BasicBase, MainSection, Spacer } from "../style/common.styled";
+import { BasicBase, Footer, MainSection, Spacer } from "../style/common.styled";
 
 const My = () => {
   const { logOut, me, token } = useAuth();
@@ -66,9 +62,10 @@ const My = () => {
   // PrivateRoute에서 이미 인증을 체크하므로 중복 체크 제거
 
   return (
-    <BasicBase>
-      <Spacer h={48}/>
-      <MainSection>
+    <>
+      <BasicBase>
+        <Spacer h={48}/>
+        <MainSection>
         {/* 프로필 */}
         <Section>
           <Row>
@@ -82,7 +79,6 @@ const My = () => {
                 {me?.role || "일반 사용자"}
               </UserRole>
               <ButtonGroup>
-                <Button primary>프로필 수정</Button>
                 <Button onClick={handleLogOut}>로그아웃</Button>
               </ButtonGroup>
             </UserInfo>
@@ -153,18 +149,12 @@ const My = () => {
         </Section>
 
 
-        {/* 설정 */}
-        <Section>
-          <SectionTitle>⚙️ 설정</SectionTitle>
-          <Panel>
-            <h3>알림 및 선호도 설정</h3>
-            <p>알림 설정, 추천 선호도, 개인정보 설정을 관리할 수 있습니다.</p>
-          </Panel>
-        </Section>
-      </MainSection>
-
-      <Footer>© 2025 Blu-ray Recommender</Footer>
-    </BasicBase>
+        </MainSection>
+      </BasicBase>
+      <Footer>
+        © 2025 pusan national university capstone project Blu-ray Recommender
+      </Footer>
+    </>
   );
 };
 

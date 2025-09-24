@@ -20,3 +20,14 @@ export type Movie = {
   distributionCompany: string;
   runningTime: string;           // ISO LocalTime (e.g., "01:45:00")
 };
+
+// 인기순 API 응답 타입 정의
+export type PopularMovie =  {
+  movieId: number;
+  title: string;
+  director: string | null;
+  averageRating: number;      // 평균 평점
+  ratingCount: number;        // 평점 개수
+  popularityScore: number;    // 인기 점수
+  salesInfo: Product[];       // 판매 정보 배열
+}

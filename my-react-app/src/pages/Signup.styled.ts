@@ -13,11 +13,16 @@ export const Container = styled.div`
 `;
 
 export const Logo = styled.h1`
+  position: absolute;
+  top: 0px;
+  left: 30px;
   padding: 20px;
   font-weight: 900;
   text-align: left;
   margin-bottom: 20px;
-  color: ${colors.mainBlue};
+  cursor: pointer;
+  color: ${colors.mainLightBlue};
+  font-size: 32px;
 `;
 
 export const Title = styled.h1`

@@ -1,18 +1,16 @@
 import React, { Suspense, useState } from "react";
-import ProductCard from "../components/ProductCard";
 import ProductSimpleList from "../components/ProductSimpleList";
-import { BasicBase, EmptyBox, Spacer } from "../style/common.styled";
+import { BackgroundPattern, BasicBase, EmptyBox, Footer, Spacer } from "../style/common.styled";
 import {
   ProductsSection,
   SubTitle,
   SectionDivider,
-  BackgroundPattern,
 } from "./Main.styled";
-import MenuBar from "../components/MenuBar";
+
 import MainTopBar from "../components/main/MainTopBar";
 import { ErrorBoundary } from "react-error-boundary";
 import Loading from "../components/Loading";
-import RecommendedList from "./RecommendedList";
+
 import RecommendationSection from "../components/RecommendationSection";
 import { WhiteContainer } from "../components/ProductSimpleList.styled";
 
@@ -61,8 +59,12 @@ const Main = () => {
         </ErrorBoundary>
 
         <SectionDivider />
-        <RecommendedList />
+
+
       </BasicBase>
+      <Footer>
+        © 2025 pusan national university capstone project Blu-ray Recommender
+      </Footer>
     </>
   );
 };

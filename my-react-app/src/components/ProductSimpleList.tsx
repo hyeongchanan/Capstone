@@ -1,18 +1,45 @@
-import React, { useRef } from "react";
+import React, { useRef, useState, useMemo } from "react";
 import * as S from "./ProductSimpleList.styled";
 import ProuductCardSimple from "./ProductCardSimple";
-import { useListSales } from "../hook/useSales";
+import { useInfinitePopularSales } from "../hook/useSales";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 
 export default function ProductSimpleList() {
-  const { data: products } = useListSales(10);
+  const { data: allProducts } = useInfinitePopularSales(20);
+  const [visibleCount, setVisibleCount] = useState(20);
   const scrollRef = useRef<HTMLDivElement>(null);
+  
+  // 현재 보여줄 상품들만 필터링
+  const visibleProducts = useMemo(() => {
+    return allProducts.slice(0, visibleCount);
+  }, [allProducts, visibleCount]);
+
 
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
       const width = scrollRef.current.clientWidth;
+      const currentScrollLeft = scrollRef.current.scrollLeft;
+      const maxScrollLeft = scrollRef.current.scrollWidth - scrollRef.current.clientWidth;
+      
+      // 오른쪽으로 스크롤할 때 끝에 도달했으면 더 많은 상품 로드
+      if (direction === "right" && currentScrollLeft >= maxScrollLeft - 10) {
+        if (visibleCount < allProducts.length) {
+          setVisibleCount(prev => Math.min(prev + 10, allProducts.length));
+          // 잠시 후 스크롤 실행 (상품이 추가된 후)
+          setTimeout(() => {
+            if (scrollRef.current) {
+              scrollRef.current.scrollBy({
+                left: width,
+                behavior: "smooth",
+              });
+            }
+          }, 100);
+          return;
+        }
+      }
+      
       scrollRef.current.scrollBy({
         left: direction === "right" ? width : -width,
         behavior: "smooth",
@@ -27,7 +54,7 @@ export default function ProductSimpleList() {
         <S.ScrollButton left onClick={() => scroll("left")}>◀</S.ScrollButton>
         <S.ProductWrapper>
           <S.Grid ref={scrollRef}>
-            {products.map((p) => (
+            {visibleProducts.map((p) => (
               <ProuductCardSimple key={p.id} product={p} />
             ))}
           </S.Grid>
